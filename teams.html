@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teamnamen</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+body{font-family:system-ui,sans-serif;padding:12px;max-width:640px;margin:auto}
+input,button{font-size:1.1rem;padding:8px;margin:3px}
+.row{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ddd;padding:4px 0}
+.row input{flex:1;margin-left:12px}
+button{border-radius:8px;border:1px solid #888;background:#eef}
+#st{font-size:.8rem;color:#666}
+</style></head><body>
+<div id="loginbox"><h2>Begeleiders</h2><input id="pin" type="password" onkeydown="if(event.key==='Enter')doLogin()" placeholder="Pincode"><button onclick="doLogin()">Open</button></div>
+<div id="app" hidden>
+<h2>Teamnamen <a href="index.html" style="font-size:.9rem">scores invoeren</a> <a href="board.html" style="font-size:.9rem">scorebord</a></h2>
+<div style="color:#555;margin:6px">Leeg laten = standaardnaam. Wordt bewaard bij het verlaten van het veld.</div>
+<div id="rows"></div>
+<div id="st"></div>
+</div>
+<script src="app.js"></script>
+<script>
+const rows = document.getElementById("rows");
+let S = {}, drawn = false;
+function doLogin() { if (document.getElementById("pin").value.trim() === PIN) { sessionStorage.ok = 1; show(); } else alert("Foute pincode"); }
+function show() { document.getElementById("loginbox").hidden = true; document.getElementById("app").hidden = false; drawn = false; render(); }
+if (sessionStorage.ok) show();
+function render() {
+  document.getElementById("st").textContent = Store.live ? "🟢 live verbonden" : "⚠️ demo-modus (enkel deze browser)";
+  if (drawn && rows.contains(document.activeElement)) return;
+  drawn = true;
+  rows.innerHTML = TEAMS.map((d, t) => `<div class="row"><span>${d}</span><input maxlength="30" placeholder="${d}" value=""></div>`).join("");
+  rows.querySelectorAll("input").forEach((inp, t) => {
+    inp.value = S["name_" + t] || "";
+    inp.onchange = () => Store.set("name_" + t, inp.value.trim() || null);
+  });
+}
+Store.on(s => { S = s; render(); });
+</script></body></html>

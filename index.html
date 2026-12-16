@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scores invoeren</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+body{font-family:system-ui,sans-serif;padding:12px;max-width:640px;margin:auto}
+select,input,button{font-size:1.1rem;padding:8px;margin:3px}
+.row{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ddd;padding:4px 0}
+.row input{width:90px;text-align:right}
+button{border-radius:8px;border:1px solid #888;background:#eef}
+.board{width:100%;border-collapse:collapse}.board td,.board th{padding:4px;border-bottom:1px solid #ddd;text-align:left}
+#st{font-size:.8rem;color:#666}
+</style></head><body>
+<div id="loginbox"><h2>Begeleiders</h2><input id="pin" type="password" onkeydown="if(event.key==='Enter')doLogin()" placeholder="Pincode"><button onclick="doLogin()">Open</button></div>
+<div id="app" hidden>
+<h2>Score invoeren <a href="board.html" style="font-size:.9rem">scorebord</a> <a href="teams.html" style="font-size:.9rem">teamnamen</a></h2>
+<select id="game"></select>
+<div id="hint" style="color:#555;margin:6px"></div>
+<div id="rows"></div>
+<div id="st"></div>
+<h3>Tussenstand</h3><div id="b"></div>
+</div>
+<script src="app.js"></script>
+<script>
+const sel = document.getElementById("game"), rows = document.getElementById("rows");
+const games = GAMES.map((g, i) => ({ k: "g" + i, n: `${i + 1}. ${g[0]}`, type: g[1] }));
+const hints = { count: "Vul het aantal binnen 5' in (+/− knoppen of getal). Wordt opgeteld.", dist: "Vul de afstand in (cm). Wordt opgeteld.",
+  time: "Vul de tijd in seconden in. Enkel teams met een tijd tellen: traagste 0 punten, elke rang +5." };
+games.forEach((g, i) => sel.add(new Option(g.n, i)));
+let S = {}, drawn = "";
+function doLogin() { if (document.getElementById("pin").value.trim() === PIN) { sessionStorage.ok = 1; show(); } else alert("Foute pincode"); }
+function show() { document.getElementById("loginbox").hidden = true; document.getElementById("app").hidden = false; drawn = ""; render(); }
+if (sessionStorage.ok) show();
+function render() {
+  document.getElementById("b").innerHTML = boardHTML(S);
+  document.getElementById("st").textContent = Store.live ? "🟢 live verbonden" : "⚠️ demo-modus (enkel deze browser)";
+  const g = games[sel.value];
+  document.getElementById("hint").textContent = hints[g.type];
+  const typing = rows.contains(document.activeElement) && document.activeElement.tagName === "INPUT";
+  if (drawn === g.k && typing) return;
+  drawn = g.k;
+  const pts = g.type === "time" ? gamePoints(S, +g.k.slice(1)) : null;
+  rows.innerHTML = TEAMS.map((_, t) => {
+    const n = teamName(S, t).replace(/</g, "&lt;");
+    const key = `${g.k}_${t}`, v = S[key] ?? "";
+    const btn = g.type !== "time"
+      ? `<button onclick="bump('${key}',-1)">−</button><button onclick="bump('${key}',1)">+1</button>${g.type === "dist" ? `<button onclick="bump('${key}',10)">+10</button>` : ""}`
+      : `<small>${pts[t]} pt</small>`;
+    return `<div class="row"><span>${n}</span><span>${btn}<input inputmode="decimal" value="${v}" onchange="Store.set('${key}', this.value===''?null:parseFloat(this.value.replace(',','.')))"></span></div>`;
+  }).join("");
+}
+function bump(key, d) { Store.set(key, Math.max(0, (Number(S[key]) || 0) + d)); }
+sel.onchange = () => { drawn = ""; render(); };
+Store.on(s => { S = s; render(); });
+</script></body></html>
+

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scorebord</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+body{margin:0;background:#12263a;color:#fff;font-family:system-ui,sans-serif;text-align:center}
+h1{font-size:3.5vw;margin:2vw}
+table{margin:auto;width:80%;border-collapse:collapse;font-size:3vw}
+th,td{padding:1vw;border-bottom:1px solid #345}
+th{color:#8fb;font-size:2vw}
+tr:nth-child(2) td{color:#fd5}
+td:nth-child(2){text-align:left}
+</style></head><body>
+<h1>🏆 Kerststage Familiespel</h1><div id="b"></div>
+<script src="app.js"></script>
+<script>Store.on(s => document.getElementById("b").innerHTML = boardHTML(s));</script>
+</body></html>
