@@ -11,7 +11,8 @@ th,td{padding:1vw;border-bottom:1px solid #345}
 th{color:#8fb;font-size:2vw}
 tr:nth-child(2) td{color:#fd5}
 td:nth-child(2){text-align:left}
-</style></head><body>
+nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0}nav a{padding:6px 12px;border-radius:8px;border:1px solid #888;background:#eef;color:#123;text-decoration:none;font:1rem system-ui,sans-serif}nav a.cur{background:#123;color:#fff;border-color:#123}
+</style></head><body><nav><a href="index.html">Scores invoeren</a><a href="board.html" class="cur">Scorebord</a><a href="teams.html">Teamnamen</a></nav>
 <h1>🏆 Kerststage Familiespel</h1><div id="b"></div>
 <script src="app.js"></script>
 <script>Store.on(s => document.getElementById("b").innerHTML = boardHTML(s));</script>
